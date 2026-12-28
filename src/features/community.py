@@ -123,7 +123,7 @@ class Community(commands.Cog):
                 return True
         return False
 
-    @commands.slash_command(dm_permission=False)
+    @commands.slash_command(contexts=disnake.InteractionContextTypes(guild=True))
     async def new_member_report(self, inter: disnake.ApplicationCommandInteraction, days: int = 7):
         """
         Report of new Discord members.

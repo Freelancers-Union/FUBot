@@ -1,5 +1,10 @@
 """Load every feature without connecting to Discord."""
 
+import asyncio
+from pathlib import Path
+
+import pytest
+
 import main
 
 # Every command the bot registers, with its options.
@@ -29,12 +34,28 @@ def flatten(name, command):
     return commands
 
 
-async def test_every_command_is_registered():
+@pytest.fixture
+async def bot():
     bot = main.create_bot()
+    yield bot
+    for feature in main.FEATURES:
+        bot.unload_extension(feature)  # Also stops its background tasks.
+
+
+def test_every_feature_is_loaded():
+    files = Path(main.__file__).parent.glob("features/*.py")
+    assert sorted(main.FEATURES) == sorted(f"features.{file.stem}" for file in files)
+
+
+async def test_every_command_is_registered(bot):
     commands = {}
     for command in bot.application_commands:
         body = command.body.to_dict()
         commands.update(flatten(body["name"], body))
     assert commands == COMMANDS
-    for feature in main.FEATURES:
-        bot.unload_extension(feature)  # Also stops its background tasks.
+
+
+async def test_background_tasks_start(bot):
+    await asyncio.sleep(0)  # Let the features start them.
+    assert bot.cogs["Community"].weekly_report.is_running()
+    assert bot.cogs["Leaderboard"].update_leaderboard.is_running()

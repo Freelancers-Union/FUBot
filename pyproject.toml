@@ -5,6 +5,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
+target-version = "py313"
 src = ["src", "tests"]
 line-length = 100
 

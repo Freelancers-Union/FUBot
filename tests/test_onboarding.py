@@ -83,6 +83,26 @@ async def test_arma_onboarding(guild):
         guild.private_channel.delete.assert_awaited_once()
 
 
+async def test_missing_onboarding_channels_are_created(guild):
+    cog = ArmaOnboarding(None)
+    guild.categories = []
+    guild.fetch_channels = AsyncMock(return_value=[])
+    guild.create_category = AsyncMock()
+
+    await cog.create_channels(guild)  # This server has no Arma officers.
+    guild.create_category.assert_not_awaited()
+
+    officer_role = named("Arma Division Officer")
+    guild.roles = [officer_role]
+    await cog.create_channels(guild)
+    permissions = guild.create_category.await_args.kwargs["overwrites"]
+    assert permissions[guild.default_role].view_channel is False
+    assert permissions[officer_role].view_channel is True
+    guild.create_text_channel.assert_awaited_once_with(
+        name="arma-on-board", category=guild.create_category.return_value
+    )
+
+
 async def test_arma_onboarding_of_someone_who_left(guild):
     inter = press("a3onb-assign-6", guild)
     await ArmaOnboarding(None).handle_button(inter)

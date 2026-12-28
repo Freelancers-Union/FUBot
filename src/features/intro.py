@@ -177,7 +177,7 @@ class Intro(commands.Cog):
     async def on_member_join(self, member):
         await send_intro(member)
 
-    @commands.slash_command(dm_permission=False)
+    @commands.slash_command(contexts=disnake.InteractionContextTypes(guild=True))
     async def intro(self, inter: disnake.ApplicationCommandInteraction):
         """
         Send a DM of the intro message
