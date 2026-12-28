@@ -3,9 +3,6 @@ from typing import Union
 import disnake
 
 
-# from disnake.ext import commands
-
-
 async def get_channel(
         inter: disnake.Interaction,
         channel_name: str = None,
@@ -36,37 +33,6 @@ async def get_channel(
                                                       "I don't see a channel named `#" + channel_name + "`")
         return None
     return channel
-
-
-async def get_role(
-        inter: disnake.Interaction,
-        role_name: str = None,
-        role_id: int = None,
-        send_error: bool = False
-) -> Union[disnake.Role, None]:
-    """
-    Check if a given channel name exists in the originating guild
-    Ether `role_name` or `role_id` must be given
-
-    Parameters
-    ----------
-    inter: Used to get guild in which to check in and reply if needed
-    role_name: Name of role
-    role_id: IDof role
-    send_error: Weather or not send error in interaction in response
-    """
-    role = None
-
-    if role_id:
-        role = inter.guild.get_role(role_id)
-    elif role_name:
-        role = disnake.utils.get(inter.guild.roles, name=role_name)
-    if role is None:
-        if send_error:
-            await inter.edit_original_message(content="Impossible. Perhaps the Archives are incomplete.\n" +
-                                                      "I don't see a role named `" + role_name + "`")
-        return None
-    return role
 
 
 async def user_or_role_has_permission(

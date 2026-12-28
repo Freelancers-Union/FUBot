@@ -20,11 +20,6 @@ jobs:
       DISCORDTOKEN: ${{ secrets.DISCORDTOKEN }}
       CENSUS_TOKEN: ${{ secrets.CENSUS_TOKEN }}
       ENVIRONMENT: "prod"
-      PORT_MAPPING: 80:443
-      MONGO_ADDRESS: mongodb
-      MONGO_DATA_DIR: /var/lib/FUBot/mongodb
-      MONGO_USERNAME: ${{ secrets.MONGO_USERNAME }}
-      MONGO_PASSWORD: ${{ secrets.MONGO_PASSWORD }}
       ARMA_DB_HOST: ${{ secrets.ARMA_DB_HOST }}
       ARMA_DB_TOKEN: ${{ secrets.ARMA_DB_TOKEN }}
       ARMA_HOST: ${{ secrets.ARMA_HOST }}

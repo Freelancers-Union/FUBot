@@ -1,6 +1,3 @@
-import asyncio
-import disnake
-from disnake.ext import commands
 import aiohttp
 import aiofiles
 import asyncssh
@@ -50,6 +47,6 @@ async def upload_mission(url):
         except FileNotFoundError:
             pass
     else:
-        logging.info(f"Mission upload completed successfully.")
+        logging.info("Mission upload completed successfully.")
         os.remove(file_name)
 

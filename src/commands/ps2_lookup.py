@@ -151,7 +151,7 @@ class Ps2Lookup(commands.Cog):
         private: whether to show the message as a private message (default: False)
         """
         await inter.response.defer(ephemeral=private)
-        await inter.edit_original_message(f"Looking up Outfit... :mag:")
+        await inter.edit_original_message("Looking up Outfit... :mag:")
         try:
             outfit = await Census.get_outfit(outfit_name = outfit_name, outfit_tag = outfit_tag)
             if outfit is not None:
@@ -160,7 +160,7 @@ class Ps2Lookup(commands.Cog):
             else:
                 await inter.edit_original_message(content = None, embed = disnake.Embed(
                     title = "Outfit Not Found 😕",
-                    description = f"Could not find that outfit, please check spelling and try again."
+                    description = "Could not find that outfit, please check spelling and try again."
                 ))  
         except auraxium.errors.CensusError as e:
             logging.error(e)

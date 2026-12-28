@@ -1,10 +1,8 @@
-import os
 import logging
 import datetime
 from typing import List
 import disnake
 from disnake.ext import commands
-from disnake.enums import ButtonStyle
 import helpers.discord_checks as dc
 
 
@@ -14,7 +12,6 @@ class Menu(disnake.ui.View):
         self.guild_member = member
         self.embeds = embeds
         self.index = 0
-        # self.member_role = "Member"
         self.notification_channel = "officers"
         self.requested = False
 
@@ -29,19 +26,10 @@ class Menu(disnake.ui.View):
         self._update_state()
 
     def _update_state(self) -> None:
-        # self.member.disabled = self.index != len(self.embeds) - 1
         self.first_page.disabled = self.prev_page.disabled = self.index == 0
         self.last_page.disabled = self.next_page.disabled = (
             self.index == len(self.embeds) - 1
         )
-        # if self.index == len(self.embeds) - 1 and self.requested is False:
-        #     member_role = disnake.utils.get(
-        #         self.guild_member.roles, name=self.member_role
-        #     )
-        #     if member_role is None:
-        #         self.add_item(self.member)
-        # else:
-        #     self.remove_item(self.member)
 
     @disnake.ui.button(emoji="⏪", style=disnake.ButtonStyle.blurple)
     async def first_page(
@@ -61,21 +49,6 @@ class Menu(disnake.ui.View):
 
         await inter.response.edit_message(embed=self.embeds[self.index], view=self)
 
-    # @disnake.ui.button(label="Membership", style=disnake.ButtonStyle.green)
-    # async def member(
-    #     self, button: disnake.ui.Button, inter: disnake.MessageInteraction
-    # ):
-    #     await self.notify_send(author=inter.author)
-    #     self.remove_item(self.member)
-    #     request = disnake.Embed(
-    #         title="Membership",
-    #         description="Request received!\nAn Officer will be in touch soon to get you onboard :ship:\n\nIn the meantime, head over and chat with the rest of the community in the [#general](https://discord.com/channels/282514718445273089/282514718445273089) channel!",
-    #         colour=disnake.Colour(14812691),
-    #     ).set_thumbnail(
-    #         url="https://cdn.discordapp.com/attachments/986678839008690176/1071460284922855444/09-membership.png"
-    #     )
-    #     self.requested = True
-    #     await inter.response.edit_message(embed=request, view=self)
 
     @disnake.ui.button(emoji="▶", style=disnake.ButtonStyle.secondary)
     async def next_page(
@@ -95,26 +68,6 @@ class Menu(disnake.ui.View):
 
         await inter.response.edit_message(embed=self.embeds[self.index], view=self)
 
-    # async def notify_send(self, author=None):
-    #     member_request = disnake.Embed(
-    #         title=f"Membership Request - {author.name}",
-    #         description="Please contact this player to get them onboard! :ship:",
-    #         colour=disnake.Colour(14812691),
-    #     ).add_field(name="User:", value=f"{author.mention}")
-    #     channel = disnake.utils.get(
-    #         self.guild_member.guild.channels, name=self.notification_channel
-    #     )
-    #     if channel is not None:
-    #         await channel.send(
-    #             embed=member_request,
-    #             components=[
-    #                 disnake.ui.Button(
-    #                     label="Assign to me",
-    #                     style=disnake.ButtonStyle.success,
-    #                     custom_id="assign",
-    #                 )
-    #             ],
-    #         )
 
 
 class SendIntro(commands.Cog):
@@ -182,14 +135,6 @@ class SendIntro(commands.Cog):
                 description=">  It's just a game and the first rule of the game is to deny that it is a game because it is, in fact, not just a game.\n\n*The FU Ethos refers to implicitly held values on what is considered as good practise when playing together.*\n\nIn no specific order:\n\n:white_small_square: Welcome everyone! You are engaging with people, not numbers.\n:white_small_square: Do not use coercive methods to as a means to influence others.\n:white_small_square: It is voluntary to join an FU squad but if you do you commit to cooperate and follow the leaders instructions.\n:white_small_square: Our leadership ethos in FU is Service. A leader is there to provide the group and a direction for others to join.\n:white_small_square: Appreciate those who lead by the Ethos. Thank them for their effort when they step down. \n:white_small_square: Be mindful of how you speak of other players and groups. Maybe they cant hear you but we can.\n:white_small_square: Discuss problems but do not complain. Figure out improvements or ways to adapt.\nUse your initiative and step up when asked to volunteer.",
                 colour=disnake.Colour(13372183),
             ).set_thumbnail(url=f"{s3_assets}ethos.png"),
-            # Commented out to disable the screen for newcomers.
-            #   disnake.Embed(
-            #       title="Membership",
-            #       description="*FU membership means identifying with the goals and values of the community. \nBecoming a member is **your choice**, not something we need you to become.\nYou can still play with us without being a member.*\n\nMembership gives you the member rank in PlanetSide, the **[FU]** tag on TS and exclusive access to Member only events and the Discord member's channels. \n\n**To become a member:**\n:white_small_square: (Optional but recommended) Read the [**Introduction**](https://wiki.fugaming.org/intro-module) document on our Wiki\n:white_small_square: Click the **Membership** button at the bottom of this message.\n\nIf you don't want membership right now you will be given Guest status on our discord and not notified again about introduction events. \nYou may at any time ask for membership should you change your mind.",
-            #       colour=disnake.Colour(14812691),
-            #   ).set_thumbnail(
-            #     url=f"{s3_assets}membership.png"
-            #   ),
         ]
         return embeds
 

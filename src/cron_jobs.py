@@ -1,5 +1,5 @@
 from aiocron import Cron
-from fubot import FUBot
+from disnake.ext.commands import Bot
 import logging
 import commands.new_discord_members as new_discord_members
 
@@ -9,7 +9,7 @@ class CronJob:
         Cron(expression, func=func, start=True)
 
 
-def init_cron_jobs(bot: FUBot):
+def init_cron_jobs(bot: Bot):
     """
     Initialize cron jobs
     """
@@ -33,5 +33,4 @@ def init_cron_jobs(bot: FUBot):
         except Exception as e:
             logging.exception(e)
 
-    loop = bot.loop
     CronJob(expression="0 17 * * 5", func=send_new_member_list)

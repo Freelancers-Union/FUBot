@@ -1,19 +1,25 @@
 import os
 import logging
 from cron_jobs import init_cron_jobs
-from fubot import FUBot
 import disnake
 from disnake.ext import commands
 import helpers.discord_checks as dc
-import commands.ops as ops
 import emoji
-
-# from database import init_database, get_mongo_uri
 
 logging.basicConfig(
     level=os.getenv("LOGLEVEL"),
     format="%(asctime)s - %(funcName)s - %(levelname)s - %(message)s",
 )
+
+EXTENSIONS = [
+    "commands.new_discord_members",
+    "commands.squad_markup",
+    "commands.ps2_lookup",
+    "commands.arma_cog",
+    "send_intro",
+    "services.a3_onboarding",
+    "services.ps2_leader_messages",
+]
 
 # Discord Intents
 intents = disnake.Intents.default()
@@ -26,7 +32,7 @@ intents.guilds = True
 discordClientToken = os.getenv("DISCORDTOKEN")
 bot_description = "The serious bot for the casual Discord."
 
-bot = FUBot(
+bot = commands.Bot(
     command_prefix=commands.when_mentioned_or("?"),
     description=bot_description,
     intents=intents,
@@ -48,83 +54,17 @@ async def on_connect():
         )
     # everything below here will only run on the first connect
 
-    # try:
-    #     logging.info("Connected to Discord. Initializing Database.")
-    #     await init_database(get_mongo_uri(), "FUBot")
-    # except Exception as e:
-    #     logging.exception(e)
-    #     logging.error("Failed to initialize database. Exiting...")
-    #     exit(1)
-
     init_cron_jobs(bot)
 
     logging.info("Loading extensions...")
-    # Load cog extensions into the bot
-    # bot.load_extension("commands.role_added")
-    bot.load_extension("commands.new_discord_members")
-    # bot.load_extension("commands.link_ps2_discord")
-    bot.load_extension("commands.squad_markup")
-    bot.load_extension("commands.ps2_lookup")
-    bot.load_extension("commands.arma_cog")
-    # bot.load_extension("loggers.discord_logger")
-    # bot.load_extension("loggers.ps2_outfit_members")
-    # bot.load_extension("loggers.ps2_outfit_online_logger")
-    # bot.load_extension("loggers.arma_server_logger")
-    bot.load_extension("send_intro")
-    # bot.load_extension("helpers.sync_commands")
-    bot.load_extension("services.a3_onboarding")
-    bot.load_extension("services.ps2_leader_messages")
+    for extension in EXTENSIONS:
+        bot.load_extension(extension)
 
 
 @bot.event
 async def on_ready():
     logging.info("Logged in as " + str(bot.user) + " (ID: " + str(bot.user.id) + ")")
     logging.info("FUBot is ready!")
-
-
-# async def autocomplete_event(inter, string: str) -> list[str]:
-#     events = [
-#         "Drill",
-#         "nFUc",
-#         "vFUs",
-#         "Casual",
-#         "FUAD",
-#         "FUAF",
-#         "FUBG",
-#         "FUEL",
-#         "FUGG",
-#         "Huntsmen",
-#         "ArmaOps",
-#         "CombinedArms",
-#     ]
-#     return [event for event in events if string.lower() in event.lower()]
-#
-#
-# @bot.slash_command(dm_permission=False)
-# async def announce_event(
-#     inter: disnake.CommandInteraction,
-#     event: str = commands.Param(autocomplete=autocomplete_event),
-#     message_body: str = "Find us in game.",
-# ):
-#     """
-#     Post an event announcement to #ps2-announcements
-#
-#     Parameters
-#     ----------
-#     inter:
-#         The interaction object.
-#     event:
-#         The name of the event to announce.
-#     message_body: The message to attach to the announcement.'
-#
-#     """
-#
-#     await inter.response.defer(ephemeral=True)
-#     try:
-#         await ops.event_message(inter, message_body, event)
-#     except Exception as e:
-#         await inter.edit_original_message("Hmm, looks like something went wrong.")
-#         logging.exception(e)
 
 
 @bot.message_command(name="Add Reactions")
@@ -174,4 +114,5 @@ async def add_reactions(
     )
 
 
-bot.run(discordClientToken)
+if __name__ == "__main__":
+    bot.run(discordClientToken)

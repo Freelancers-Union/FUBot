@@ -1,15 +1,8 @@
-import asyncio
 import os
 import logging
-from ctypes import Union
 
-import aiohttp
-import requests
 import auraxium
 from auraxium import ps2, Client
-
-# from models.ps2.outfit_with_member_characters import OutfitMemberList
-from models.ps2.outfit_with_member_characters import Ps2OutfitMember
 
 
 class Census(object):
@@ -35,10 +28,6 @@ class Census(object):
     """
 
     CLIENT = Client(service_id=str(os.getenv("CENSUS_TOKEN")))
-
-    @staticmethod
-    def get_client():
-        return Census.CLIENT
 
     @staticmethod
     async def get_online_outfit_members(outfit: ps2.Outfit) -> list[ps2.Character]:
@@ -128,32 +117,3 @@ class Census(object):
             raise e
         except Exception as e:
             raise e
-
-    @staticmethod
-    async def get_outfit_with_member_characters(outfit_id: int) -> list[Ps2OutfitMember]:
-        member_list_query = auraxium.census.Query(collection="outfit_member", service_id=Census.CLIENT.service_id)
-
-        member_list_query = member_list_query.add_term(
-            field="outfit_id",
-            value=outfit_id
-        ).resolve("outfit_rank").resolve("character").limit(6000)
-
-        async with aiohttp.ClientSession() as session:
-            async with session.get(member_list_query.url(), allow_redirects=False) as resp:
-                response = await resp.json()
-                return [Ps2OutfitMember(member) for member in response["outfit_member_list"]]
-
-# todo: delete this
-# async def main():
-#     FU_id = 37509488620602936
-#     nFUc_id = 37558455247570544
-#     vFUs_id = 37558804429669935
-#     SNGE_id = 37516191867639142
-#
-#     a = await Census.get_outfit_with_member_characters(SNGE_id)
-#     print(a)
-#
-#
-#
-# if __name__ == "__main__":
-#     asyncio.run(main())

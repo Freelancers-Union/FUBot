@@ -1,6 +1,4 @@
 import aiohttp
-import disnake
-from disnake.ext import commands
 import logging
 import os
 import pandas as pd
