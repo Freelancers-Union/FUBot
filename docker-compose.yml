@@ -1,4 +1,6 @@
-version: "3.9"
+# Dev and prod run on the same host. ENVIRONMENT is part of the project name, so
+# updating one never replaces the other.
+name: fubot-${ENVIRONMENT:?set it to dev or prod}
 
 services:
   fubot:
@@ -7,24 +9,24 @@ services:
     container_name: fubot-${ENVIRONMENT}
     restart: unless-stopped
     logging:
-      driver: "journald"
+      driver: journald
       options:
         tag: "{{.Name}}/{{.ImageID}}"
     environment:
-    - LOGLEVEL=${LOGLEVEL}
-    - DISCORDTOKEN=${DISCORDTOKEN}
-    - CENSUS_TOKEN=${CENSUS_TOKEN}
-    - ARMA_DB_HOST=${ARMA_DB_HOST}
-    - ARMA_DB_TOKEN=${ARMA_DB_TOKEN}
-    - ARMA_HOST=${ARMA_HOST}
-    - ARMA_QUERY_PORT=${ARMA_QUERY_PORT}
-    - ARMA_SFTP_HOST=${ARMA_SFTP_HOST}
-    - ARMA_SFTP_PORT=${ARMA_SFTP_PORT}
-    - ARMA_SFTP_USERNAME=${ARMA_SFTP_USERNAME}
-    - ARMA_SFTP_PASSWORD=${ARMA_SFTP_PASSWORD}
-    - ARMA_SFTP_MAP_PATH=${ARMA_SFTP_MAP_PATH}
-    - ARMA_SFTP_HOST_KEY=${ARMA_SFTP_HOST_KEY}
-    - METABASE_KEY=${METABASE_KEY}
-    - METABASE_URL=${METABASE_URL}
+      - LOGLEVEL
+      - DISCORDTOKEN
+      - CENSUS_TOKEN
+      - ARMA_DB_HOST
+      - ARMA_DB_TOKEN
+      - ARMA_HOST
+      - ARMA_QUERY_PORT
+      - ARMA_SFTP_HOST
+      - ARMA_SFTP_PORT
+      - ARMA_SFTP_USERNAME
+      - ARMA_SFTP_PASSWORD
+      - ARMA_SFTP_MAP_PATH
+      - ARMA_SFTP_HOST_KEY
+      - METABASE_URL
+      - METABASE_KEY
     extra_hosts:
       - "host.docker.internal:host-gateway"
