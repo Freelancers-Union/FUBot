@@ -1,7 +1,7 @@
-FROM python:3.10
+FROM python:3.13-slim
 WORKDIR /FU
-COPY src /FU/src/
-COPY  assets /FU/assets/
-RUN pip3 install -r src/requirements.txt
-EXPOSE 80
-CMD ["python3", "/FU/src/main.py"]
+COPY src/requirements.txt src/
+RUN pip install --no-cache-dir -r src/requirements.txt
+COPY assets assets/
+COPY src src/
+CMD ["python", "src/main.py"]

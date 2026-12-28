@@ -1,0 +1,81 @@
+name: FUBot
+
+# Every pull request is checked. Pushing to develop updates the dev bot, and
+# pushing to master updates the prod bot, once the same checks have passed.
+on:
+  pull_request:
+  push:
+    branches: [develop, master]
+  # Run it by hand on master or develop to deploy that branch again.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One run at a time for each branch, so an older commit can't be deployed last.
+concurrency:
+  group: fubot-${{ github.ref }}
+
+jobs:
+  # This is the only job that runs pull request code. This repository is public,
+  # so it must stay on GitHub's own runner and must not use any secrets.
+  check:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -r src/requirements.txt -r requirements-dev.txt
+      - run: ruff check
+      - run: pytest
+
+  deploy-dev:
+    name: Deploy dev
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/develop'
+    runs-on: pug-a3
+    env:
+      ENVIRONMENT: dev
+      DISCORDTOKEN: ${{ secrets.DISCORDTOKEN_DEV }}
+    # Both deploy jobs use these same steps.
+    steps: &deploy-steps
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Build the image
+        run: docker compose build --pull
+      - name: Replace this environment's container
+        env:
+          LOGLEVEL: INFO
+          CENSUS_TOKEN: ${{ secrets.CENSUS_TOKEN }}
+          ARMA_DB_HOST: ${{ secrets.ARMA_DB_HOST }}
+          ARMA_DB_TOKEN: ${{ secrets.ARMA_DB_TOKEN }}
+          ARMA_HOST: ${{ secrets.ARMA_HOST }}
+          ARMA_QUERY_PORT: ${{ secrets.ARMA_QUERY_PORT }}
+          ARMA_SFTP_HOST: ${{ secrets.ARMA_SFTP_HOST }}
+          ARMA_SFTP_PORT: ${{ secrets.ARMA_SFTP_PORT }}
+          ARMA_SFTP_USERNAME: ${{ secrets.ARMA_SFTP_USERNAME }}
+          ARMA_SFTP_PASSWORD: ${{ secrets.ARMA_SFTP_PASSWORD }}
+          ARMA_SFTP_MAP_PATH: ${{ secrets.ARMA_SFTP_MAP_PATH }}
+          ARMA_SFTP_HOST_KEY: ${{ secrets.ARMA_SFTP_HOST_KEY }}
+          METABASE_URL: ${{ secrets.METABASE_URL }}
+          METABASE_KEY: ${{ secrets.METABASE_KEY }}
+        # The old container goes first, because the name can only be used once and
+        # Compose won't replace a container made under another project name.
+        run: |
+          docker rm --force "fubot-$ENVIRONMENT" || true
+          docker compose up --detach
+
+  deploy-prod:
+    name: Deploy prod
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    runs-on: pug-a3
+    env:
+      ENVIRONMENT: prod
+      DISCORDTOKEN: ${{ secrets.DISCORDTOKEN }}
+    steps: *deploy-steps
