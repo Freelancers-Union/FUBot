@@ -1,27 +1,63 @@
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock
 
-from fakes import named
+import pytest
 
-from services.ps2_leader_messages import PS2LeaderBoaed
+from fakes import FakeChannel, named
+from features import leaderboard
 
-
-def fake_guild(name):
-    channel = named("🏆-leaderboard", send=AsyncMock(), permissions_for=Mock())
-    channel.history = Mock(return_value=SimpleNamespace(flatten=AsyncMock(return_value=[])))
-    return named(name, me=object(), channels=[channel])
+TITLES = ["Best SLs in 7 Days", "Best PLs in 7 Days"]
 
 
-async def test_each_server_gets_each_table_once():
-    guilds = [fake_guild("one"), fake_guild("two")]
-    leaderboard = PS2LeaderBoaed(SimpleNamespace(guilds=guilds))
-    leaderboard.response_to_text = AsyncMock(return_value="the table")
-    await leaderboard.update_leader_message()
+def fake_guild(name, messages=()):
+    channel = FakeChannel("🏆-leaderboard", messages=messages)
+    return named(
+        name,
+        me="the bot",
+        categories=[],
+        channel=channel,
+        fetch_channels=AsyncMock(return_value=[channel]),
+    )
 
+
+@pytest.fixture
+def metabase(monkeypatch):
+    get_rows = AsyncMock(return_value=[["Miller", 42]])
+    monkeypatch.setattr(leaderboard, "get_rows", get_rows)
+    return get_rows
+
+
+async def update(*guilds):
+    await leaderboard.Leaderboard(SimpleNamespace(guilds=guilds)).update_leaderboard()
+
+
+async def test_every_server_gets_each_table_once(metabase):
+    guilds = [fake_guild("one"), fake_guild("two"), fake_guild("three")]
+    await update(*guilds)
     for guild in guilds:
-        embeds = guild.channels[0].send.await_args.kwargs["embeds"]
-        assert [embed.title for embed in embeds] == [
-            "Best SLs in 7 Days",
-            "Best PLs in 7 Days",
-        ]
-        assert embeds[0].description == "Updated every 10 minutes```the table```"
+        embeds = guild.channel.send.await_args.kwargs["embeds"]
+        assert [embed.title for embed in embeds] == TITLES
+        assert embeds[0].description == (
+            "Updated every 10 minutes```  #  Ribbons Name\n  1.    42   Miller\n```"
+        )
+
+
+async def test_the_existing_message_is_updated(metabase):
+    message = SimpleNamespace(author="the bot", edit=AsyncMock())
+    guild = fake_guild("one", messages=[SimpleNamespace(author="someone"), message])
+    await update(guild)
+    message.edit.assert_awaited_once()
+    guild.channel.send.assert_not_awaited()
+
+
+async def test_problems_do_not_stop_the_rest(metabase, caplog):
+    broken, fine = fake_guild("broken"), fake_guild("fine")
+    broken.channel.send.side_effect = RuntimeError("no permission")
+    await update(broken, fine)
+    fine.channel.send.assert_awaited_once()
+    assert "Could not update the leaderboard in broken" in caplog.text
+
+    fine.channel.send.reset_mock()
+    metabase.side_effect = RuntimeError("Metabase is down")
+    await update(fine)
+    fine.channel.send.assert_not_awaited()  # The last good table stays up.

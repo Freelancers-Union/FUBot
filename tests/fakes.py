@@ -4,22 +4,24 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 
+class Named(SimpleNamespace):
+    __hash__ = object.__hash__  # So it can be the key of a channel's permissions.
+
+
 def named(name, **attributes):
-    """An object with a name, such as a role, channel or category."""
-    return SimpleNamespace(name=name, **attributes)
+    """An object with a name, such as a member, role or category."""
+    return Named(name=name, **attributes)
 
 
 class FakeInteraction:
     """A command or button press by a member with the given roles."""
 
     def __init__(self, roles=(), guild=None, custom_id=None, message=None):
-        self.author = named(
-            "officer", id=1, mention="<@1>", roles=[named(role) for role in roles]
-        )
-        self.guild = guild
+        self.author = named("Officer", id=1, mention="<@1>", roles=[named(role) for role in roles])
+        self.guild = guild or Mock()
+        self.channel = Mock()
         self.component = SimpleNamespace(custom_id=custom_id)
         self.message = message
-        self.channel = Mock()
         self.response = AsyncMock()
         self.send = AsyncMock()
         self.edit_original_message = AsyncMock()
@@ -28,9 +30,26 @@ class FakeInteraction:
     def reply(self):
         """The text of the last reply."""
         call = self.edit_original_message.await_args
-        return call.kwargs.get("content") or call.args[0]
+        return call.kwargs["content"] if "content" in call.kwargs else call.args[0]
 
 
-async def run(command, cog, inter, **options):
-    """Run a command the way Discord would, without its permission prompts."""
-    await command.callback(cog, inter, **options)
+class FakeChannel:
+    """A text channel that remembers what the bot does with it."""
+
+    def __init__(self, name="channel", guild=None, messages=()):
+        self.name = name
+        self.guild = guild
+        self.mention = f"#{name}"
+        self.messages = list(messages)
+        self.send = AsyncMock()
+        self.delete = AsyncMock()
+        self.permissions_for = Mock()
+
+    async def history(self, limit, after=None):
+        for message in self.messages:
+            yield message
+
+
+async def run(command, cog, inter, *arguments, **options):
+    """Run a command the way Discord would."""
+    await command.callback(cog, inter, *arguments, **options)

@@ -1,5 +1,7 @@
 """Load every feature without connecting to Discord."""
 
+import main
+
 # Every command the bot registers, with its options.
 COMMANDS = {
     "Add Reactions": [],
@@ -7,7 +9,7 @@ COMMANDS = {
     "arma get_mapping": [],
     "arma get_players": [],
     "arma get_server_info": [],
-    "arma upload_mission": [],
+    "arma upload_mission": ["mission"],
     "intro": [],
     "new_member_report": ["days"],
     "planetside lookup outfit": ["outfit_tag", "outfit_name", "private"],
@@ -28,13 +30,11 @@ def flatten(name, command):
 
 
 async def test_every_command_is_registered():
-    import main
-
-    for extension in main.EXTENSIONS:
-        main.bot.load_extension(extension)
-
+    bot = main.create_bot()
     commands = {}
-    for command in main.bot.application_commands:
+    for command in bot.application_commands:
         body = command.body.to_dict()
         commands.update(flatten(body["name"], body))
     assert commands == COMMANDS
+    for feature in main.FEATURES:
+        bot.unload_extension(feature)  # Also stops its background tasks.
