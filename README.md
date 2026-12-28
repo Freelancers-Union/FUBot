@@ -1,82 +1,73 @@
 # Freelancers Union Discord Bot
 
-FUBot is a python Discord Bot built exclusively for the FU Discord.
+FUBot is a Python Discord bot built for the Freelancers Union Discord.
 
-# Commands
+## Commands
 
-| Command                  | Description                                   | arguments            | Example                                  |
-|--------------------------|-----------------------------------------------|----------------------|------------------------------------------|
-| /player_card             | Gets information for a given player           | character_name       | /player_card `wrel`                      |
-| /outfit                  | Gets information for a given Outfit           | [name] / [tag]       | /outfit `FU`                             |
-| /announce_event          | Posts an announcement for an event            | event [message_body] | /announce_event `FUBG` `We're building!` |
-| /new_member_report       | Posts to #officers new Discord members        | days                 | /new_member_report `30`                  |
-| /link_planetside_account | Links PlanetSide 2 account to FU discord user | account_name         | /link_planetside_account `Karlish`       |
+| Command | What it does | Who can use it |
+|---|---|---|
+| `/intro` | Sends you the intro message as a DM | Everyone |
+| `/planetside lookup player` | Shows a PlanetSide 2 character | Everyone |
+| `/planetside lookup outfit` | Shows a PlanetSide 2 outfit, by tag or name | Everyone |
+| `/squad markup` | Shows the markup for colourful squad names | Everyone |
+| `/arma get_server_info` | Shows what the Arma server is running | Everyone |
+| `/arma add_mapping` | Links you to your Arma profile name | Everyone |
+| `/arma get_mapping` | Lists who is linked to which Arma profile | "Arma Division Officer" role |
+| `/arma get_players` | Lists who has played on the Arma server | "Arma Division Officer" role |
+| `/arma upload_mission` | Uploads a `.pbo` mission file to the Arma server | "Arma Uploader" role |
+| `/new_member_report` | Posts who joined recently in `#officers` | Anyone who can write in `#officers` |
+| Add Reactions | Reacts to a message with every emoji in it. Right-click the message, then **Apps** | Anyone who can manage messages |
 
-# Development
+## What it does by itself
 
-Utilises the [Auraxium](https://github.com/leonhard-s/auraxium) PS2 Census python wrapper.
-[disnake](https://docs.disnake.dev/en/latest/index.html), a fork of discordpy.
-[MongoDB](https://www.mongodb.com/) as a document database.
+- Sends the intro to everyone who joins.
+- Posts the new member report in `#officers` every Friday at 17:00 UTC.
+- Updates the PlanetSide 2 leaderboard every 10 minutes.
+- Tells the Arma officers when someone picks the "Arma 3" role, and helps them with the onboarding.
+- Creates the leaderboard and Arma onboarding channels if they don't exist.
 
-## Requirements
+## Run it on your computer
 
-- [Python3](https://www.python.org/downloads/)
-- [Docker](https://docs.docker.com/engine/install/)
-- [A PS2 Census API service token](https://census.daybreakgames.com/#service-id)
+You need [Python 3.13](https://www.python.org/downloads/) and your own test bot from the
+[Discord developer portal](https://discord.com/developers/applications), with the "Server Members"
+and "Message Content" intents switched on.
 
-## Getting Started
+1. Install what it needs: `pip install -r src/requirements.txt -r requirements-dev.txt`
+2. Copy [.env.example](.env.example) to `.env` and fill it in. Only `DISCORDTOKEN` is required.
+   The features whose settings are empty just won't work.
+3. Start it: `dotenv run -- python src/main.py`
 
-### Create a `.env` file
+Before you open a pull request, run `ruff check` and `pytest`. The tests don't connect to anything.
+`ruff format` tidies up the layout of the code.
 
-Create a `.env` file to store local env vars in the root of the project (This MUST be included in `.gitignore`).
-The as a template you can use [.env.example](/.env.example).
+## Find your way around
 
-### Local
+| To change | Edit |
+|---|---|
+| A command, or what it says | Its file in `src/features/` |
+| A role or channel name, or a setting | `src/config.py` |
+| How we talk to an outside service | `src/services.py` |
 
-Docker is cool and all, but running it locally is much faster to develop with. You can use the package
-manager [pip](https://pip.pypa.io/en/stable/) to install `src/requirements.txt` and use the python-dotenv package to
-handle reading in env vars (you'll need to install this)
+To add a feature, create a file in `src/features/` and add it to the list in `src/main.py`.
+[docs/architecture.md](docs/architecture.md) explains the rest.
 
-```bash
-pip install -r ./src/requirements.txt
-```
+## Deployment
 
-Run your bot
+Both bots run in Docker on our own server. Pushing to `develop` updates the dev bot, and pushing to
+`master` updates the prod bot, once the tests pass. To deploy a branch again without a change, run the
+**FUBot** workflow by hand from the Actions tab.
 
-```
-python3 ./src/main.py
+On the server, `docker logs fubot-dev` and `docker logs fubot-prod` show the logs.
 
-```
-
-### Docker
-
-Install [Docker](https://docs.docker.com/get-docker/) and start the Docker engine.
-
-From the top level `FU/` directory, build the docker image using docker-compose:
-
-```bash
-docker-compose -d up
-``` 
-
-Check on your containers with:
-
-```
-docker logs fubot
-docker logs mongodb
-```
-
-To stop your containers:
-
-```
-docker-compose down
-
-```
+A new setting goes in four places: `src/config.py`, `.env.example`, `docker-compose.yml` and
+`.github/workflows/fubot.yml`.
 
 ## Contributing
 
 Pull requests are welcome. For major changes, please open an issue first to discuss what you would like to change.
 
 ## Maintainers
+
 - Guthammer
 - Karlish
 - Deltadstroyer

@@ -1,4 +1,5 @@
-# For tests and lint only, the bot doesn't need these.
+# For running the bot locally, tests and lint. The bot itself doesn't need these.
 pytest==9.2.0
 pytest-asyncio==1.5.0
+python-dotenv[cli]==1.2.5
 ruff==0.17.8
