@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+# One run at a time for each branch, so an older commit can't be deployed last.
+concurrency:
+  group: fubot-${{ github.ref }}
+
 jobs:
   # This is the only job that runs pull request code. This repository is public,
   # so it must stay on GitHub's own runner and must not use any secrets.

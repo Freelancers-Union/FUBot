@@ -47,7 +47,9 @@ class FakeChannel:
 
     async def history(self, limit, after=None):
         for message in self.messages:
-            yield message
+            created_at = getattr(message, "created_at", None)
+            if after is None or created_at is None or created_at > after:
+                yield message
 
 
 async def run(command, cog, inter, *arguments, **options):

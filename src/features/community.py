@@ -19,10 +19,11 @@ def last_report_time(now):
     return due if due <= now else due - timedelta(days=7)
 
 
-def build_member_report(guild, days=7):
-    """List the members who joined in the last few days, grouped by game."""
-    since = datetime.now(timezone.utc) - timedelta(days=days)
-    new_members = [m for m in guild.members if m.joined_at and m.joined_at > since]
+def build_member_report(guild, days=7, until=None):
+    """List the members who joined in the days before a time, grouped by game."""
+    until = until or datetime.now(timezone.utc)
+    since = until - timedelta(days=days)
+    new_members = [m for m in guild.members if m.joined_at and since < m.joined_at <= until]
     planetside, arma, other = [], [], []
     for member in new_members:
         roles = [role.name for role in member.roles]
@@ -67,7 +68,8 @@ def find_emojis(message):
 class Community(commands.Cog):
     def __init__(self, bot):
         self.bot = bot
-        self.last_report = None
+        self.last_report = None  # The Friday whose report is done.
+        self.last_failure = None  # The Friday whose report has failed so far.
 
     async def cog_load(self):
         self.weekly_report.start()
@@ -79,23 +81,29 @@ class Community(commands.Cog):
     async def weekly_report(self):
         """Post the new member report every Friday at 17:00 UTC.
 
-        If the bot was down at that time, the report is posted when it's back.
+        If that isn't possible at the time, it's tried again every minute.
         """
         due = last_report_time(datetime.now(timezone.utc))
         if self.last_report == due:
             return
-        just_started = self.last_report is None
-        self.last_report = due
+        try:
+            await self.post_weekly_report(due)
+            self.last_report = due
+        except Exception:
+            if self.last_failure != due:  # Only log the first failure.
+                logging.exception("Could not post the weekly member report, will keep trying")
+                self.last_failure = due
+
+    async def post_weekly_report(self, due):
+        """Post the report for the week that ended at the given time, unless it's there already."""
         channel = self.officers_channel()
         if channel is None:
-            logging.warning("No #%s channel for the member report", config.OFFICERS_CHANNEL)
+            raise LookupError(f"There is no #{config.OFFICERS_CHANNEL} channel")
+        if await self.is_posted(channel, due):
             return
-        try:
-            if just_started and await self.is_posted(channel, due):
-                return
-            await channel.send(embed=build_member_report(channel.guild))
-        except Exception:
-            logging.exception("Could not post the weekly member report")
+        if not channel.guild.chunked:
+            await channel.guild.chunk()  # Wait until Discord has sent every member.
+        await channel.send(embed=build_member_report(channel.guild, until=due))
 
     @weekly_report.before_loop
     async def wait_until_ready(self):

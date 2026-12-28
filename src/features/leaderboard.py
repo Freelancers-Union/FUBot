@@ -83,7 +83,7 @@ class Leaderboard(commands.Cog):
         category = disnake.utils.get(guild.categories, name=config.LEADERBOARD_CATEGORY)
         channel = await helpers.ensure_channel(guild, config.LEADERBOARD_CHANNEL, category)
         async for message in channel.history(limit=100):
-            if message.author == guild.me:
+            if message.author == self.bot.user:
                 await message.edit(embeds=embeds)
                 return
         await channel.send(embeds=embeds)

@@ -13,7 +13,7 @@ def fake_guild(name, messages=()):
     channel = FakeChannel("🏆-leaderboard", messages=messages)
     return named(
         name,
-        me="the bot",
+        me=None,  # As it is while the bot is reconnecting.
         categories=[],
         channel=channel,
         fetch_channels=AsyncMock(return_value=[channel]),
@@ -28,7 +28,8 @@ def metabase(monkeypatch):
 
 
 async def update(*guilds):
-    await leaderboard.Leaderboard(SimpleNamespace(guilds=guilds)).update_leaderboard()
+    bot = SimpleNamespace(user="the bot", guilds=guilds)
+    await leaderboard.Leaderboard(bot).update_leaderboard()
 
 
 async def test_every_server_gets_each_table_once(metabase):

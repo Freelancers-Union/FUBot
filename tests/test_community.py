@@ -24,18 +24,20 @@ def test_last_report_time():
 @pytest.fixture
 def server(monkeypatch):
     """A server with an officers channel, on a Friday at 17:00."""
-    guild = named("FU", members=[])
+    guild = named("FU", members=[], chunked=True, chunk=AsyncMock())
     officers = FakeChannel("officers", guild)
     guild.text_channels = [FakeChannel("general", guild), officers]
     bot = SimpleNamespace(user="the bot", guilds=[named("Other", text_channels=[]), guild])
 
     async def send(embed, components=()):
         officers.messages.append(
-            SimpleNamespace(author=bot.user, embeds=[embed], components=components)
+            SimpleNamespace(
+                author=bot.user, embeds=[embed], components=components, created_at=clock.due
+            )
         )
 
-    officers.send.side_effect = send
     clock = SimpleNamespace(due=FRIDAY)
+    officers.send.side_effect = send
     monkeypatch.setattr(community, "last_report_time", lambda now: clock.due)
     return SimpleNamespace(bot=bot, officers=officers, clock=clock)
 
@@ -70,10 +72,68 @@ async def test_restart_does_not_skip_the_weekly_report(server):
     server.officers.send.assert_awaited_once()
 
 
-async def test_weekly_report_keeps_running_after_an_error(server, caplog):
+async def test_weekly_report_is_tried_again_after_an_error(server, caplog):
+    cog, send = Community(server.bot), server.officers.send.side_effect
     server.officers.send.side_effect = RuntimeError("Discord is down")
+    for _ in range(3):
+        await cog.weekly_report()
+    assert caplog.text.count("Could not post the weekly member report") == 1  # Not every minute.
+
+    server.officers.send.side_effect = send
+    for _ in range(3):
+        await cog.weekly_report()
+    assert len(server.officers.messages) == 1
+
+
+async def test_weekly_report_waits_for_the_officers_channel(server):
+    cog, guilds = Community(server.bot), server.bot.guilds
+    server.bot.guilds = []  # The server isn't available yet.
+    await cog.weekly_report()
+    server.bot.guilds = guilds
+    await cog.weekly_report()
+    assert len(server.officers.messages) == 1
+
+
+async def test_weekly_report_is_not_repeated_if_discord_posted_it_after_all(server):
+    cog, send = Community(server.bot), server.officers.send.side_effect
+
+    async def post_but_fail(**message):
+        await send(**message)
+        raise TimeoutError
+
+    server.officers.send.side_effect = post_but_fail
+    for _ in range(3):
+        await cog.weekly_report()
+    assert len(server.officers.messages) == 1
+
+
+async def test_late_weekly_report_covers_the_week_it_belongs_to(server):
+    def member(name, joined_at):
+        return named(name, roles=[], joined_at=joined_at)
+
+    hour, week = timedelta(hours=1), timedelta(days=7)
+    guild = server.officers.guild
+    guild.members = [
+        member("previous report", FRIDAY - week - hour),
+        member("first hour", FRIDAY - week + hour),
+        member("last hour", FRIDAY - hour),
+        member("next report", FRIDAY + hour),
+    ]
     await Community(server.bot).weekly_report()
-    assert "Could not post the weekly member report" in caplog.text
+    report = server.officers.messages[0].embeds[0]
+    assert report.description.startswith("2 new members")
+
+
+async def test_weekly_report_waits_for_the_whole_member_list(server):
+    guild = server.officers.guild
+    guild.chunked = False
+
+    async def chunk():
+        guild.members = [named("late", roles=[], joined_at=FRIDAY - timedelta(days=1))]
+
+    guild.chunk.side_effect = chunk
+    await Community(server.bot).weekly_report()
+    assert server.officers.messages[0].embeds[0].description.startswith("1 new members")
 
 
 def test_member_report_groups_by_game():
