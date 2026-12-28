@@ -61,7 +61,7 @@ class OnboardA3Member(commands.Cog):
                     )
         except Exception as e:
             logging.exception(
-                "Error creating onboarding category and notification channel", e
+                "Error creating onboarding category and notification channel", exc_info=e
             )
 
     @commands.Cog.listener(name="on_member_update")
@@ -100,7 +100,7 @@ class OnboardA3Member(commands.Cog):
                     ],
                 )
         except Exception as e:
-            logging.exception("Error notifying officers", e)
+            logging.exception("Error notifying officers", exc_info=e)
 
     @commands.Cog.listener("on_button_click")
     async def onboard_listener(self, inter: disnake.MessageInteraction):
@@ -119,9 +119,7 @@ class OnboardA3Member(commands.Cog):
             if not (inter.component.custom_id and inter.guild):
                 return
             if not inter.component.custom_id.startswith(a3_onbarding_id):
-                logging.info(
-                    f"New member assigned to officer: {inter.component.custom_id}"
-                )
+                return  # A button that belongs to another feature, such as send_intro.
             logging.info(f"Interacted with {inter.component.custom_id}")
 
             split = inter.component.custom_id.split("-")

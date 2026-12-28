@@ -90,7 +90,7 @@ async def add_reactions(
         else:
             if len(message.embeds) > 0:
                 for index, embed in enumerate(message.embeds):
-                    if str(e) in embed.description:
+                    if e in (embed.description or ""):
                         emojis.append((e, index + 1, embed.description.find(e)))
 
     for e in emoji.emoji_list(message.content):

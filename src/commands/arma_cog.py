@@ -6,6 +6,7 @@ import logging
 from commands.arma.get_db import get_players, get_mapping, add_mapping
 from commands.arma.upload_map import upload_mission
 from commands.arma.server_query import get_server_info
+from helpers.messages import send_text
 
 
 class ArmACog(commands.Cog):
@@ -99,7 +100,7 @@ class ArmACog(commands.Cog):
 
         message = await get_players()
 
-        await inter.edit_original_message(content=message)
+        await send_text(inter, message, filename="arma-players.txt")
 
     @arma.sub_command()
     async def get_mapping(self, inter: disnake.ApplicationCommandInteraction):
@@ -108,9 +109,16 @@ class ArmACog(commands.Cog):
         """
         await inter.response.defer(ephemeral=True)
 
+        # The mapping lists members' Discord IDs, so it's for officers only.
+        if not any(role.name == "Arma Division Officer" for role in inter.author.roles):
+            await inter.edit_original_message(
+                content="You do not have permission to run this command."
+            )
+            return
+
         message = await get_mapping()
 
-        await inter.edit_original_message(content=message)
+        await send_text(inter, message, filename="arma-mapping.txt")
 
     @arma.sub_command()
     async def add_mapping(

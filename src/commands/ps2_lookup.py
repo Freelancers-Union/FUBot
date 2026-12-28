@@ -67,12 +67,12 @@ class Ps2Lookup(commands.Cog):
                     title = "Character Not Found 😕",
                     description = f"Could not find {character_name}, please check spelling and try again."
                 ))
-        except auraxium.errors.CensusError as e:
-            logging.error(e)
-            await inter.edit_original_message("Census API Error. 😕")
         except auraxium.errors.MaintenanceError as e:
             logging.error(e)
             await inter.edit_original_message("Census API Maintenance. 😕")
+        except auraxium.errors.CensusError as e:
+            logging.error(e)
+            await inter.edit_original_message("Census API Error. 😕")
         except auraxium.errors.AuraxiumException as e:
             logging.error(e)
             await inter.edit_original_message("Generic Error. 😕")
@@ -162,12 +162,12 @@ class Ps2Lookup(commands.Cog):
                     title = "Outfit Not Found 😕",
                     description = "Could not find that outfit, please check spelling and try again."
                 ))  
-        except auraxium.errors.CensusError as e:
-            logging.error(e)
-            await inter.edit_original_message("Census API Error. 😕")
         except auraxium.errors.MaintenanceError as e:
             logging.error(e)
             await inter.edit_original_message("Census API Maintenance. 😕")
+        except auraxium.errors.CensusError as e:
+            logging.error(e)
+            await inter.edit_original_message("Census API Error. 😕")
         except auraxium.errors.AuraxiumException as e:
             logging.error(e)
             await inter.edit_original_message("Generic Error. 😕")

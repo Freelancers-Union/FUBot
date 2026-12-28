@@ -37,7 +37,7 @@ class PS2LeaderBoaed(Cog):
                     )
         except Exception as e:
             logging.exception(
-                "Error creating onboarding category and notification channel", e
+                "Error creating the leaderboard channel", exc_info=e
             )
         self.update_leader_message.start()
 
@@ -68,9 +68,9 @@ class PS2LeaderBoaed(Cog):
     async def update_leader_message(self):
         try:
             logging.info("Updating ps2 Leaderboard message")
-            embeds = []
 
             for guild in self.bot.guilds:
+                embeds = []
                 leaderboard_channel = disnake.utils.get(
                     guild.channels, name=self.leaderbpard_channel
                 )
@@ -94,7 +94,7 @@ class PS2LeaderBoaed(Cog):
                 try:
                     SL_embed = disnake.Embed(
                         title="Best SLs in 7 Days",
-                        description="Updated every 5 minutes",
+                        description="Updated every 10 minutes",
                         color=0xFF0000,
                         timestamp=datetime.now(),
                     )
@@ -107,7 +107,7 @@ class PS2LeaderBoaed(Cog):
                 try:
                     PL_embed = disnake.Embed(
                         title="Best PLs in 7 Days",
-                        description="Updated every 5 minutes",
+                        description="Updated every 10 minutes",
                         color=0xFF0000,
                         timestamp=datetime.now(),
                     )
@@ -125,7 +125,7 @@ class PS2LeaderBoaed(Cog):
 
         except Exception as exception:
             logging.error(
-                "Something went wrong with ps2 LLeaderboard update", exc_info=exception
+                "Something went wrong with ps2 leaderboard update", exc_info=exception
             )
 
 

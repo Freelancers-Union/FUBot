@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 from steam import SteamQuery
@@ -6,7 +7,8 @@ from steam import SteamQuery
 async def get_server_info():
     try:
         server_query = SteamQuery(os.getenv("ARMA_HOST"), int(os.getenv("ARMA_QUERY_PORT")))
-        response = server_query.query_server_info()
+        # The query blocks while it waits for the server, so it runs in a thread.
+        response = await asyncio.to_thread(server_query.query_server_info)
         player_count: int = response.get("players")
         description: str = response.get("description")
         if response.get("error") is not None:

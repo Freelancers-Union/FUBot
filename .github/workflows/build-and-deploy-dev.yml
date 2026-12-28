@@ -22,6 +22,7 @@ jobs:
       ARMA_SFTP_USERNAME: ${{ secrets.ARMA_SFTP_USERNAME }}
       ARMA_SFTP_PASSWORD: ${{ secrets.ARMA_SFTP_PASSWORD }}
       ARMA_SFTP_MAP_PATH: ${{ secrets.ARMA_SFTP_MAP_PATH }}
+      ARMA_SFTP_HOST_KEY: ${{ secrets.ARMA_SFTP_HOST_KEY }}
       METABASE_KEY: ${{ secrets.METABASE_KEY }}
       METABASE_URL: ${{ secrets.METABASE_URL }}
 
