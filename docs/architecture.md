@@ -11,18 +11,28 @@ Make FUBot simpler and cheaper to run, and keep every feature members use today.
 
 ## Cost check
 
-| | Today | Proposed | Extra cost |
-|---|---|---|---|
-| Server | Shared with the Arma server | Same | None |
-| Database | None of its own | None | None |
-| Outside services | Census, Metabase, Arma attendance DB | Same, called no more often | None |
-| Test runs | None | GitHub's standard runners, [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions) | None |
-| Installed libraries | 42 packages, 156 MB | 25 packages, 50 MB | Saves about 105 MB of disk |
-| Memory used by libraries | About 124 MB | About 81 MB | Saves about 43 MB for each running bot |
-| Python base image (download) | 407 MB | 43 MB | Saves about 360 MB |
-| Pictures copied into the image | 58 MB, almost all unused | Under 1 MB | Saves about 57 MB |
+**The hosting bill changes by 0% from this work alone.** The bot shares a server we already pay for, so the savings below free up room on it. They only lower the bill if they let us move to a smaller server or switch something off.
 
-Library sizes and memory were measured with the libraries loaded on their own, not with the bot running. The current set was measured on Python 3.12, because 3.10 wasn't available.
+What we pay for:
+
+| | Today | Proposed | Change in cost |
+|---|---|---|---|
+| Server | Shared with the Arma server | Same | 0% |
+| Database | None of its own | None | 0% |
+| Outside services | Census, Metabase, Arma attendance DB | Same, called no more often | 0% |
+| Test runs | None | GitHub's standard runners, [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions) | 0% |
+
+What the bot uses:
+
+| | Today | Proposed | Change |
+|---|---|---|---|
+| Installed libraries | 43 packages | 25 packages | −42% |
+| Disk used by libraries | 156 MB | 50 MB | −68% |
+| Memory used by libraries, for each running bot | About 124 MB | About 81 MB | −35% |
+| Python base image (download) | 407 MB | 43 MB | −89% |
+| Pictures copied into the image, almost all unused today | 58 MB | Under 1 MB | −98% or more |
+
+Library sizes and memory were measured with the libraries loaded on their own, not with the bot running, so the running bot's total memory will likely drop by less than 35%. The current set was measured on Python 3.12, because 3.10 wasn't available.
 
 Two rules keep it this way:
 
@@ -105,7 +115,7 @@ Deleted code stays in git history.
 
 ## Possible further savings
 
-These depend on what else uses them, so they need an answer from someone who knows the server.
+These are the changes that could lower the bill. They depend on what else uses them, so they need an answer from someone who knows the server. A percentage for them also needs the current monthly costs, which aren't in this repository.
 
 - **Metabase.** The bot only uses it for two leaderboard queries. If nothing else needs it, the bot could read that data directly and Metabase could be switched off. This is probably the biggest saving available.
 - **Chartbrew.** This repository still has files for Chartbrew and its Postgres database, and the upgrade workflow's command is not valid. If nobody uses it, stop both containers and delete the files.
